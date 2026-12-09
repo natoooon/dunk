@@ -479,8 +479,159 @@ body::after{content:"photos CC0 · Wikimedia Commons · see CREDITS.txt";positio
 input.flash{animation:flash 1.2s ease}
 @keyframes flash{0%{box-shadow:0 0 0 0 #16a83a}30%{box-shadow:0 0 0 5px #16a83a66}100%{box-shadow:0 0 0 0 #16a83a00}}
 </style>
+<style id="fd-mascot">
+/* ===== FD MASCOT: bobbing streetballer on every tab (pure SVG + CSS, no data/logic) ===== */
+.fdmascot{position:fixed;right:clamp(6px,1.6vw,22px);bottom:26px;width:clamp(92px,9.5vw,138px);z-index:60;pointer-events:none;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(3px 5px 0 #121212)}
+.fdmascot svg{display:block;width:100%;height:auto;overflow:visible}
+.fdmascot *{transform-box:view-box}
+.fdm-body{transform-origin:120px 254px;animation:fdmBob .9s cubic-bezier(.45,0,.55,1) infinite}
+.fdm-upper{transform-origin:120px 150px;animation:fdmUpper .9s cubic-bezier(.45,0,.55,1) infinite}
+.fdm-head{transform-origin:120px 92px;animation:fdmHead .9s cubic-bezier(.45,0,.55,1) infinite}
+.fdm-flex{transform-origin:60px 112px;animation:fdmFlex 1.8s ease-in-out infinite}
+.fdm-hand{transform-origin:180px 138px;animation:fdmHand .9s cubic-bezier(.45,0,.55,1) infinite}
+.fdm-ball{transform-origin:204px 216px;animation:fdmBall .9s infinite}
+.fdm-shadow{transform-origin:120px 254px;animation:fdmShadow .9s cubic-bezier(.45,0,.55,1) infinite}
+.fdm-ballshadow{transform-origin:204px 255px;animation:fdmBallShadow .9s infinite}
+.fdm-burst{transform-origin:120px 104px;animation:fdmBurst 3.6s ease-in-out infinite}
+@keyframes fdmBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(0) scale(1.04,.955)}}
+@keyframes fdmUpper{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@keyframes fdmHead{0%,100%{transform:translateY(-1px) rotate(-2deg)}55%{transform:translateY(3px) rotate(2deg)}}
+@keyframes fdmFlex{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes fdmHand{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+@keyframes fdmBall{
+ 0%{transform:translateY(-4px) scale(1,1);animation-timing-function:cubic-bezier(.55,0,1,.6)}
+ 46%{transform:translateY(34px) scale(1,1)}
+ 50%{transform:translateY(38px) scale(1.14,.84);animation-timing-function:cubic-bezier(0,.4,.45,1)}
+ 56%{transform:translateY(32px) scale(.96,1.05)}
+ 100%{transform:translateY(-4px) scale(1,1)}}
+@keyframes fdmShadow{0%,100%{transform:scaleX(1);opacity:.45}50%{transform:scaleX(1.06);opacity:.55}}
+@keyframes fdmBallShadow{0%,100%{transform:scale(.45);opacity:.2}50%{transform:scale(1.1);opacity:.5}}
+@keyframes fdmBurst{0%,100%{transform:rotate(-4deg) scale(.96)}50%{transform:rotate(4deg) scale(1.03)}}
+main{padding-bottom:120px}
+@media (max-width:760px){.fdmascot{width:78px;bottom:4px;right:4px}}
+@media (prefers-reduced-motion:reduce){.fdmascot *{animation:none!important}}
+</style>
 </head>
 <body>
+<!-- FD mascot: original artwork, drawn for this tracker -->
+<div class="fdmascot" aria-hidden="true">
+<svg viewBox="0 -14 240 276" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="fdDots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.25" fill="#121212"/></pattern>
+  <pattern id="fdDotsBig" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="2" fill="#ff2d8a"/></pattern>
+ </defs>
+ <g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <!-- comic burst behind him -->
+  <g class="fdm-burst">
+   <path fill="#ffd23f" d="M120 6 L134 40 L170 18 L162 58 L206 54 L178 86 L222 106 L180 120 L212 154 L168 150 L178 196 L142 170 L130 214 L114 174 L84 206 L84 164 L40 178 L64 140 L22 122 L64 102 L30 70 L76 70 L64 28 L100 48 Z"/>
+   <path fill="url(#fdDotsBig)" stroke="none" d="M120 6 L134 40 L170 18 L162 58 L206 54 L178 86 L222 106 L180 120 L212 154 L168 150 L178 196 L142 170 L130 214 L114 174 L84 206 L84 164 L40 178 L64 140 L22 122 L64 102 L30 70 L76 70 L64 28 L100 48 Z" opacity=".55"/>
+  </g>
+  <!-- floor shadow -->
+  <ellipse class="fdm-shadow" cx="120" cy="254" rx="82" ry="7" fill="#121212" stroke="none" opacity=".45"/>
+  <ellipse class="fdm-ballshadow" cx="204" cy="255" rx="16" ry="4" fill="#121212" stroke="none" opacity=".45"/>
+
+  <g class="fdm-body">
+   <!-- legs + kicks (left drawn once, mirrored for right) -->
+   <g id="fdLeg">
+    <path fill="#c4834f" d="M71 196 L95 196 L93 222 L74 222 Z"/>
+    <path fill="#fff" d="M73 212 L93 212 L92 228 L73 228 Z"/>
+    <path stroke="none" fill="#ff2d8a" d="M74 215 L92 215 L92 218 L74 218 Z"/>
+    <path stroke="none" fill="#19c3ff" d="M74 220 L92 220 L92 223 L74 223 Z"/>
+    <path fill="#ff5a1f" d="M70 224 L97 224 L99 243 L44 246 Q38 238 50 232 Q62 230 70 224 Z"/>
+    <path fill="url(#fdDots)" stroke="none" d="M84 226 L96 226 L98 242 L80 243 Z" opacity=".55"/>
+    <path fill="#121212" stroke="none" d="M57 238 L74 229 L71 235 L88 228 L70 241 L72 236 Z"/>
+    <path fill="#fff" d="M40 244 L100 242 L101 253 L42 254 Q36 250 40 244 Z"/>
+    <path stroke-width="2.5" d="M48 249 L96 248"/>
+    <path stroke="#fff" stroke-width="3" d="M58 231 L64 228"/>
+   </g>
+   <use href="#fdLeg" transform="translate(240 0) scale(-1 1)"/>
+
+   <!-- baggy shorts -->
+   <path fill="#1f5fff" d="M64 150 L176 150 L190 202 Q160 212 130 202 L122 178 L118 178 L110 202 Q80 212 50 202 Z"/>
+   <path fill="#ffd23f" d="M64 150 L50 202 Q55 204 61 205 L74 150 Z"/>
+   <path fill="#ffd23f" d="M176 150 L190 202 Q185 204 179 205 L166 150 Z"/>
+   <path fill="url(#fdDots)" stroke="none" d="M140 156 L164 156 L176 200 Q156 206 138 200 L130 176 Z" opacity=".6"/>
+   <path stroke-width="3" d="M94 170 Q98 186 92 198 M148 172 Q144 186 150 198"/>
+
+   <g class="fdm-upper">
+    <!-- dribble arm, upper part -->
+    <path fill="#c4834f" d="M164 104 Q192 98 198 124 Q200 140 190 148 L172 142 Q160 124 164 104 Z"/>
+    <path fill="#8f5530" stroke="none" d="M190 112 Q199 126 192 146 L184 145 Q190 128 184 112 Z"/>
+    <path fill="url(#fdDots)" stroke="none" d="M190 112 Q199 126 192 146 L184 145 Q190 128 184 112 Z" opacity=".5"/>
+
+    <!-- traps + neck -->
+    <path fill="#c4834f" d="M84 96 Q98 74 104 70 L136 70 Q142 74 156 96 Q120 108 84 96 Z"/>
+    <!-- jersey tank -->
+    <path fill="#ff2d8a" d="M82 94 Q120 124 158 94 L170 118 Q166 146 178 162 Q120 176 62 162 Q74 146 70 118 Z"/>
+    <path fill="url(#fdDots)" stroke="none" d="M150 104 L166 118 Q163 146 172 160 Q150 166 132 166 Q156 140 150 104 Z" opacity=".55"/>
+    <path stroke="#ffd23f" stroke-width="5" d="M86 98 Q120 126 154 98"/>
+    <path stroke-width="2.5" d="M84 94 Q120 124 156 94 M89 102 Q120 129 151 102"/>
+    <path stroke="#ffd23f" stroke-width="4" d="M70 120 Q66 150 64 160 M170 120 Q174 150 176 160"/>
+    <text x="120" y="153" text-anchor="middle" font-family="Bungee, Anton, Impact, sans-serif" font-size="30" fill="#ffd23f" stroke-width="3.5" paint-order="stroke" transform="rotate(-6 120 140)">10</text>
+
+    <!-- big delts -->
+    <path fill="#c4834f" d="M88 96 Q64 82 50 102 Q44 122 68 128 Q76 116 88 96 Z"/>
+    <path fill="#c4834f" d="M152 96 Q176 82 190 102 Q196 122 172 128 Q164 116 152 96 Z"/>
+    <path stroke="#fff" stroke-width="3" d="M60 96 Q66 91 74 91 M168 91 Q174 91 180 96"/>
+
+    <!-- flexing arm -->
+    <g class="fdm-flex">
+     <path fill="#c4834f" d="M66 108 Q50 84 30 98 Q16 112 26 128 Q48 136 70 126 Z"/>
+     <path fill="#8f5530" stroke="none" d="M28 122 Q48 130 66 122 L68 126 Q48 136 27 128 Z"/>
+     <path stroke="#fff" stroke-width="3" d="M38 96 Q46 92 52 95"/>
+     <path fill="#c4834f" d="M18 122 Q10 98 22 78 L44 80 Q46 102 40 126 Z"/>
+     <path fill="url(#fdDots)" stroke="none" d="M34 82 L44 82 Q46 102 40 124 L34 124 Q40 102 34 82 Z" opacity=".55"/>
+     <path fill="#19c3ff" d="M19 78 L46 80 L46 90 L18 88 Z"/>
+     <path fill="#c4834f" d="M16 76 Q12 56 24 52 L44 52 Q54 56 50 76 Q34 82 16 76 Z"/>
+     <path stroke-width="2.5" d="M24 54 Q22 62 26 66 M34 53 Q32 61 36 65 M43 54 Q42 61 45 64 M20 66 Q32 70 46 68"/>
+     <path stroke="#121212" stroke-width="3" d="M8 58 L2 52 M10 70 L1 70 M14 46 L10 38"/>
+    </g>
+
+    <!-- head -->
+    <g class="fdm-head">
+     <circle cx="86" cy="56" r="8" fill="#c4834f"/>
+     <circle cx="154" cy="56" r="8" fill="#c4834f"/>
+     <path fill="#c4834f" d="M86 42 Q86 14 120 12 Q154 14 154 42 L152 68 Q146 92 120 94 Q94 92 88 68 Z"/>
+     <path fill="#8f5530" stroke="none" d="M141 40 Q154 40 152 68 Q146 90 124 93 Q145 76 141 40 Z"/>
+     <path fill="url(#fdDots)" stroke="none" d="M141 40 Q154 40 152 68 Q146 90 124 93 Q145 76 141 40 Z" opacity=".5"/>
+     <!-- spiky hair -->
+     <path fill="#121212" d="M84 36 L84 12 L96 22 L101 -2 L113 15 L122 -10 L131 12 L145 -2 L146 18 L160 10 L156 36 Z"/>
+     <path stroke="#1f5fff" stroke-width="3" d="M100 8 L104 18 M122 -3 L124 10 M144 6 L142 16"/>
+     <!-- sweatband -->
+     <path fill="#19c3ff" d="M84 28 Q120 18 156 28 L156 42 Q120 32 84 42 Z"/>
+     <path stroke="#fff" stroke-width="3" d="M94 29 Q106 25 118 24"/>
+     <!-- face -->
+     <path fill="#121212" stroke="none" d="M94 48 L113 53 L112 59 L94 53 Z M146 48 L127 53 L128 59 L146 53 Z"/>
+     <path fill="#fff" stroke-width="2.5" d="M98 59 Q106 56 113 61 Q106 67 98 63 Z M142 59 Q134 56 127 61 Q134 67 142 63 Z"/>
+     <circle cx="108" cy="61" r="3.2" fill="#121212" stroke="none"/>
+     <circle cx="132" cy="61" r="3.2" fill="#121212" stroke="none"/>
+     <path stroke-width="3" d="M119 64 Q113 72 119 75 Q123 76 125 73"/>
+     <path fill="#121212" stroke-width="3" d="M103 79 Q121 87 139 76 Q131 93 114 90 Q105 87 103 79 Z"/>
+     <path fill="#fff" stroke="none" d="M106 81 Q121 87 136 79 L134 83 Q121 89 108 84 Z"/>
+     <path fill="#121212" stroke="none" d="M114 92 L120 99 L126 92 Z"/>
+     <path stroke-width="2.5" d="M100 76 Q98 79 100 82"/>
+    </g>
+   </g>
+
+   <!-- dribble forearm + hand -->
+   <g class="fdm-hand">
+    <path fill="#c4834f" d="M174 136 L194 140 Q204 156 206 168 L186 170 Q180 154 174 136 Z"/>
+    <path fill="#19c3ff" d="M182 152 L201 150 L205 160 L185 163 Z"/>
+    <path fill="#c4834f" d="M182 166 Q198 158 214 168 L214 178 Q198 182 182 178 Z"/>
+    <path stroke-width="2.5" d="M194 172 L194 180 M202 171 L202 179"/>
+   </g>
+  </g>
+
+  <!-- the ball -->
+  <g class="fdm-ball">
+   <circle cx="204" cy="198" r="18" fill="#ff7a1f"/>
+   <path fill="url(#fdDots)" stroke="none" d="M216 186 A18 18 0 0 1 204 216 A20 20 0 0 0 216 186 Z" opacity=".7"/>
+   <path stroke-width="2.8" d="M186 198 L222 198 M204 180 L204 216 M191 185 Q200 198 191 211 M217 185 Q208 198 217 211"/>
+   <path stroke="#fff" stroke-width="3" d="M193 190 Q195 186 199 184"/>
+  </g>
+ </g>
+</svg>
+</div>
 <header>
   <div class="brand">First <b>Dunk</b></div>
   <nav>

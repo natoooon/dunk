@@ -190,6 +190,7 @@ dialog form{padding:8px 24px 20px;text-align:right}
 .setgrid.ro b,.setgrid.ro span:not(.rl):not(.sh){text-align:center;font-size:15px}
 .setgrid.ro b{background:#fdeee8;border-radius:6px;padding:4px 0;color:var(--ink)}
 .exname{font-weight:600}
+.exdet{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.4;max-width:520px}
 td.dose{color:var(--ink2)}
 b.sx{color:var(--ink);font-size:16px;font-family:var(--disp)}
 b.ld{background:#fdeee8;color:#b23d17;padding:1px 6px;border-radius:5px;white-space:nowrap}
@@ -756,58 +757,76 @@ function table(rows,cols,kind){
 function renderTables(){document.getElementById('testTable').innerHTML=table(db.tests,TCOLS,'tests');document.getElementById('weekTable').innerHTML=table(db.weeks,WCOLS,'weeks');}
 function fillSettings(){const f=document.getElementById('setForm');for(const k in db.settings)if(f[k])f[k].value=db.settings[k];}
 
-/* ================= PROGRAM (generic strength-deficit block) ================= */
-const UPPER={};
+/* ================= PROGRAM (THP Max Strength + your upper split) ================= */
+const UPPER={
+  push:['Push','Cable crunch · lateral raise · flat Smith press · high incline machine press · incline cable fly · triceps pushdown · overhead triceps ext.'],
+  pull:['Pull','Unilateral lat pulldown · chest-supported T-bar row · lat-bias row · wide pulldown · rear delt fly · preacher curl · hammer curl'],
+  arms:['Arms','Lateral raise machine · single-arm triceps ext. · incline DB curl · high incline DB press · rear delt fly · dips · cable curl · hanging leg raise'],
+  chest:['Chest / Back','Neutral-grip pulldown · pec deck · DB row · low incline press · cable pullover · flat machine press · wide cable row']};
 /* step: 'warm' | 'sprint' | 'run' | 'jumps' | 'rule' | 'extra' | 'A'.. (same letter = superset)
-   key + sets = weight boxes. w1 = week 1, w2 = weeks 2-3. */
-const X=(step,name,w1,w2='',rest='',info='',key='',sets=0,reps='')=>({step,name,w1,w2,rest,info,key,sets,reps});
-const CALVES=X('extra','Seated soleus + standing calf raise','3×10–12, slow up and down','3×8–10, a bit heavier','60 s','calves','calves',3,10);
-const WARM=X('warm','5–10 min easy jog, leg swings, skips, a few build-up runs','Quick');
+   key + sets = weight boxes */
+const X=(step,name,w1,w2='',rest='',info='',key='',sets=0,reps='',det='')=>({step,name,w1,w2,rest,info,key,sets,reps,det});
+const D=(it,det)=>({...it,det});
+/* THP warm-ups, word for word from the course */
+const WU={
+ maneuver:['Warm-up: Maneuver','200 m skip, 50 m backward skip, 50 m side skip (L & R), 50 m jog w/ knee grab, 50 m jog w/ crosskick, 50 m serpentine, 50 m backward serpentine, 50 m side shuffle w/ reverse, 50 m jog w/ cut, 50 m jog w/ squat'],
+ closure:['Warm-up: Closure','200 m jog, 50 m backward jog, 50 m side skip (L & R), 50 m side shuffle (L & R), 50 m backpedal, 50 m run w/ cut, 50 m run w/ spin, 50 m serpentine, 50 m backward serpentine, 50 m side run (L & R), 50 m backward crossover'],
+ mystique:['Dynamic flexibility: Mystique','1 round, ×10 each: trunk twist, hip circle, eagles (prone/supine), hurdle rollback, single-leg knee tuck, single-leg hamstring, double arm circle, leg swing (side/front), hurdle trail-leg circle'],
+ captain:['Dynamic flexibility: Captain','1 round, ×10 each: knee circle, trunk circle, lead/trail leg lift, dynamic plough, split scissor, single arm circle, lying single quad, high mountain climber, donkey kick, pretzel'],
+ jsflex:['Jump-specific flexibility','1 round, 40 s each: 90-90s, seated toe touch, extended split, wide squat hold, bent-knee ankle stretch, seated internal rotation stretch w/ band'],
+ pistolB:['Sprint development: Pistol','1 round, backwards, 2×20 m: butt kick, high knee, A skip, B skip, straight-leg bound'],
+ pistol:['Sprint development: Pistol','1 round, 2×20 m w/ 10 m run-off: butt kick, high knee, A skip, B skip, straight-leg bound'],
+ pistolQ:['Sprint development: Pistol','1 round, 2×20 m, be quick: butt kick, high knee, A skip, B skip, straight-leg bound'],
+ side:['Sprint development: Side','1 round, 2×20 m w/ 10 m run-off: straight-leg bound, backwards run, side A skip, side skip, side shuffle'],
+ bullet:['Sprint development: Bullet','1 round, 2×25 m: A skip, B skip, A2s, ACs, double butt kick, fast legs'],
+ gunpowder:['Sprint development: Gunpowder','1 round, 2×25 m: side skip (L & R), B skip, backward run, carioca (L & R), high knee']
+};
+const W=k=>X('warm',WU[k][0],'1 round','','','','',0,'',WU[k][1]);
+const ISO=X('warm','Manual isometric hold','4×45 s','','','iso');
+const CALVES=X('extra','Seated soleus + standing calf raise (my add-on)','3×8–12, 3 s up / 3 s down','','','calves','calves',3,10);
 const TEMPLATE=[
- {name:'Lower: Heavy',kind:'lower',items:[
-   WARM,
-   X('sprint','Acceleration sprint 10 m','5 reps','6 reps','Walk back + 60 s','sprint'),
-   X('A','Back squat','4×5, leave 2–3 reps in the tank','4×4, add 2.5–5 kg if bar speed holds','2–3 min','squat','squat',4,5),
-   X('B','Rear-foot elevated split squat','3×6 each leg','3×6, add load','90 s','','splitSquat',3,6),
-   X('C','Romanian deadlift','3×6, slow down, fast up','3×6, add load','2 min','','rdl',3,6),
-   CALVES]},
- {name:'Recovery',kind:'rest',items:[
-   X('warm','Isometric hold: wall sit or Spanish squat','4×45 s','','60 s','iso'),
-   X('rule','Easy mobility and light shooting only. Upper body if you like.','')]},
- {name:'Lower: Fast',kind:'lower',items:[
-   WARM,
-   X('sprint','Flying 10 m (20 m build-up)','5 reps','6 reps','2 min','sprint'),
-   X('A','Jump squat with light dumbbells','4×3, about 10–15% of bodyweight in total','Same, only add load if height holds','2 min','loadedjump','jumpSquat',4,3),
-   X('B','Jump shrug or hang high pull','4×3, light and fast','4×3, add a little','90 s','oly','cleanPull',4,3),
-   X('B','Depth landing','3×4 from a low box*','3×5','','landing','landing',3,4),
-   X('C','Nordic hamstring curl (or slider curl)','2×5, as slow as you can','2×6','2 min','','nordic',2,5)]},
- {name:'Rest',kind:'rest',items:[X('rule','Rest, or upper body / basketball.','')]},
- {name:'Lower: Strength 2',kind:'lower',items:[
-   WARM,
-   X('A','Front squat or back squat','3×3, a bit heavier than Day 1','4×3','2–3 min','squat','frontSquat',3,3),
-   X('B','Hip thrust','3×8','3×6, add load','90 s','','hipThrust',3,8),
-   X('C','Pogo hops (stiff ankles, quick contacts)','3×15','3×20','60 s','jumps'),
-   CALVES]},
- {name:'Jump Day',kind:'jump',items:[
-   WARM,
-   X('jumps','Approach jumps at the rim: touch → grab → small-ball dunk','~8','','Full rest','touch'),
-   X('jumps','Max-effort jumps of your choice','~7 (15 total max)','','Full rest'),
-   X('rule','Stop if your touch drops 5+ cm. Knees hurt → isometrics instead.','')],
+ {name:'Lower: Strength',kind:'lower',items:[
+   W('maneuver'),W('mystique'),W('pistolB'),
+   X('sprint','Acceleration: 5 m skip-in + 30 m','8 reps','','2.5 min','sprint'),
+   X('A','Jump squat (dumbbells)','5×3, two 10 kg DBs','Up to 15 kg each if height holds','2 min','loadedjump','jumpSquat',5,3,'THP: hex bar jump 5×3, last 2 @ 65% (week 2: 70%). No hex bar, so dumbbells.'),
+   X('B','Back squat','6×3, last 3 @ 75% = 75 kg','Last 3 @ 80% = 80 kg','2–3 min','squat','squat',6,3),
+   X('B','Double-leg depth landing','5×5 @ 40 in','Same','','landing','landing',5,5),
+   X('C','Single-leg RDL','2×8 each @ 22.5 kg+ (THP: 50 lb)','Same','60–90 s','','slRdl',2,8),
+   X('C','Plank walkout','2×6 each, hold with hand out','Same','','','plank',2,6)]},
+ {name:'Recovery',kind:'upper',upper:'push',items:[ISO,W('closure'),W('jsflex'),W('side'),CALVES]},
+ {name:'Lower: Speed',kind:'lower',items:[
+   ISO,W('maneuver'),W('captain'),W('bullet'),
+   X('sprint','Max velocity: 10 m fly, 20 m run-in @ 95%','8 reps','','Full walk-back','sprint'),
+   X('A','Power snatch','10×2 @ 45%, bar as fast as possible','@ 50%','60 s','oly','snatch',10,2,'THP\'s % base isn\'t stated. Start empty bar → 25 kg.'),
+   X('B','Barbell deadlift, fast','7×3, last 3 @ 70%, as fast as possible','Last 3 @ 75%','2–3 min','','deadlift',7,3,'THP: hex bar deadlift. No hex bar, so barbell. No max on file: start ~60–65 kg.'),
+   X('B','Double-leg depth landing','4×4 @ 40 in','Same','','landing','landing',4,4),
+   X('D','Nordic hamstring curl','2×6, go as far down as possible','Same','2 min','','nordic',2,6)]},
+ {name:'Tempo',kind:'upper',upper:'pull',items:[ISO,W('closure'),W('jsflex'),W('gunpowder'),
+   X('run','Intensive tempo: 200 m in 24–26 s','6 reps','','4 min'),CALVES]},
+ {name:'Lower: Power',kind:'lower',upper:'arms',items:[
+   W('maneuver'),W('mystique'),W('pistol'),
+   X('sprint','Hill or resisted sprint 25 m','7 reps','','Walk-back','sprint'),
+   X('A','Clean pull','6×2, last 2 @ 100% of power clean = 35 kg','Last 2 @ 105% = 37.5 kg','2 min','oly','cleanPull',6,2),
+   X('B','Front squat','4×5, last 2 @ 65% ≈ 52.5 kg','Last 2 @ 70% ≈ 57.5 kg','2–3 min','','frontSquat',4,5,'kg is an estimate: no front squat max on file.'),
+   X('C','RDL (Romanian deadlift)','3×5, fast descent','Same','2 min','','rdl',3,5)]},
+ {name:'Jump Day',kind:'jump',upper:'chest',items:[
+   X('warm','General warm-up','5–10 min','','','','',0,'','Jog, bike or row'),W('mystique'),W('pistolQ'),
+   X('jumps','Max-effort jumps of your choice','15 max','','Full rest','touch','',0,'','Use some on rim/dunk attempts. Knees hurt → skip jumps, do isometrics.')],
   log:[['touch','Best touch, cm','touch'],['jumps','Jumps done','']]},
- {name:'Rest',kind:'rest',items:[X('rule','Full rest. Do your weekly check-in.','')],checkin:true}
+ {name:'Rest',kind:'rest',items:[X('rule','Rest day. Do your weekly check-in.','')],checkin:true}
 ];
 const TESTWEEK=[
- {name:'Strength Test',kind:'test',tests:'squat (from a 3–5 rep set, no max-outs alone)',items:[WARM,X('rule','Work up to a hard but clean set of 3–5 on back squat. Log the estimated best in Log test.','')]},
- {name:'Recovery',kind:'rest',items:[X('rule','Easy mobility, light shooting.','')]},
- {name:'Speed Test',kind:'test',tests:'10 m / 20 m sprint',items:[WARM,X('rule','3 timed sprints each, best time counts. Phone slow-mo works.','')]},
+ {name:'Strength Test',kind:'test',tests:'squat / clean',items:[X('rule','THP strength test, as in course','Opens 22 Dec')]},
+ {name:'Recovery + Upper',kind:'upper',items:[X('warm','Recovery work as in course','As in course'),X('extra','Any upper day, kept light','Light')]},
+ {name:'Speed Test',kind:'test',tests:'10 m / 20 m sprint',items:[X('rule','THP speed test, as in course','')]},
  {name:'Rest',kind:'rest',items:[X('rule','Full rest','')]},
- {name:'Power Test',kind:'test',tests:'broad jump, CMJ, RSI',items:[WARM,X('rule','3 tries each, best counts.','')]},
- {name:'Vert Test',kind:'test',tests:'standing, approach, max touch',items:[WARM,X('rule','Fresh legs. 3–5 tries each, chalk your best touch.','')],checkin:true}
+ {name:'Power Test',kind:'test',tests:'broad jump, CMJ',items:[X('rule','THP power test, as in course','')]},
+ {name:'Vert Test',kind:'test',tests:'standing, approach, max touch',items:[X('rule','THP vert test, as in course','')],checkin:true}
 ];
 const PLAN=[];
 for(let w=1;w<=3;w++)TEMPLATE.forEach((d,i)=>PLAN.push({...d,week:w,dow:i+1}));
 TESTWEEK.forEach((d,i)=>PLAN.push({...d,week:4,dow:i+1}));
-const PHASE=w=>w<=3?['Strength block','Build']:['Strength block','Test week'];
+const PHASE=w=>w<=3?['Max Strength','Build']:['Max Strength','Test week'];
 const STEPNAME={warm:'Warm-up',sprint:'Sprints',run:'Run',jumps:'Jumps',rule:'',extra:'Extra'};
 
 function migrate(){db.program=db.program||{log:[]};}
@@ -858,7 +877,7 @@ function renderToday(){
         wbox=`${saved.alt?.[it.key]?`<div class="prevsets">${saved.alt[it.key]}</div>`:''}<div class="setgrid ro" ${cols}><span class="rl">Set</span>${head}<span class="rl">kg</span>${Array.from({length:n},(_,s)=>`<b>${W[s]??'–'}</b>`).join('')}<span class="rl">Reps</span>${Array.from({length:n},(_,s)=>`<span>${R[s]??'–'}</span>`).join('')}</div>`;}
     }
     return `<tr class="${pair?'pair':''} ${first?'pairtop':''}"><td class="ord">${lift?`<span class="stepn">${n}</span>${first?'<span class="ss">superset'+ibtn('superset')+'</span>':''}`:STEPNAME[it.step]}</td>
-      <td><span class="exname">${it.name}</span>${it.info?ibtn(it.info):''}${wbox}</td><td class="dose">${fmtDose(dose)}</td><td class="rest">${it.rest}</td></tr>`;}).join('');
+      <td><span class="exname">${it.name}</span>${it.info?ibtn(it.info):''}${it.det?`<div class="exdet">${it.det}</div>`:''}${wbox}</td><td class="dose">${fmtDose(dose)}</td><td class="rest">${it.rest}</td></tr>`;}).join('');
   const up=d.upper?UPPER[d.upper]:null;
   const logInputs=(d.log||[]).map(([k,n,inf])=>`<label>${n}${inf?ibtn(inf):''}<input type="number" step="0.5" name="${k}"></label>`).join('');
   const savedExtra=(d.log||[]).filter(([k])=>saved[k]!=null).map(([k,n])=>`${n}: <b>${saved[k]}</b>`).join(' · ');
@@ -876,7 +895,7 @@ function renderToday(){
   if(d.checkin&&isCurrent&&!db.weeks.some(w=>w.date>=wkStart))prompts.push(`<div class="prompt"><b>Weekly check-in due.</b> Five sliders, under a minute.<br><button class="btn sm" data-go="week">Do check-in</button></div>`);
   if(d.kind==='test'&&isCurrent)prompts.push(`<div class="prompt"><b>Test day.</b> Log ${d.tests} in Log test.<br><button class="btn sm" data-go="test">Log test</button></div>`);
   if((d.kind==='lower'||d.kind==='jump')&&isCurrent)prompts.push(`<div class="prompt quiet">Basketball today? Lift first, or leave 4–6 h between.</div>`);
-  if(d.items.some(i=>i.info==='landing'))prompts.push(`<div class="prompt quiet">*Depth landings: start from a 30–45 cm box and only go higher once every landing is quiet and controlled.</div>`);
+  if(d.items.some(i=>i.info==='landing'))prompts.push(`<div class="prompt quiet">Depth landings: THP says 40 in. Your knee was sore on Day 1, so dropping to 24–30 in until landings are quiet and pain-free is OK.</div>`);
 
   document.getElementById('today').innerHTML=`
    <div class="tophead">
@@ -1204,7 +1223,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vs.classList.conta
 
 /* ================= EXPLAINERS ================= */
 const INFO={
- phase:['Phase','This tracker assumes a <b>strength deficit</b>: your jump is limited more by how much force you can make than by speed or springiness. Weeks 1–3 <b>build</b> strength and speed; week 4 is a <b>test week</b> to see what changed.','A generic starting block, not a personal program. If tests show strength is fine but your approach adds little, the limit is probably elsewhere.'],
+ phase:['Phase','This tracker assumes a <b>strength deficit</b>: your jump is limited more by how much force you can make than by speed or springiness. Weeks 1–3 <b>build</b> strength and speed; week 4 is a <b>test week</b> to see what changed.','Built for a strength deficit. If your tests show strength is fine but your approach adds little, the limit is probably elsewhere.'],
  gap:['Distance to the dunk zone','Target height (rim + clearance) minus your highest touch.','This is the one number that has to reach zero. Everything else is there to move it.'],
  touch:['Max touch','The highest point you can touch on an approach jump. Mark it with chalk or tape on a wall or backboard.','Most direct dunk measure. You need your touch above the rim by your clearance amount to get a ball over it.'],
  clear:['Clearance','How far above the rim your hand needs to be to dunk. A ball is about 24 cm wide; you need room to get it over the front of the rim.','15 cm is a starting guess. Once you can grab rim, test small balls to find your real number.'],

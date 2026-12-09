@@ -1,0 +1,75 @@
+FIRST DUNK TRACKER - CREDITS
+
+All photos were downloaded from Wikimedia Commons, resized to 1920x1280 and saved in the img folder.
+Each one is CC0 (public domain dedication) or public domain, so it is free to use, including for personal use. Credit is not required but is given here.
+No art, logos or trademarks from any video game are used. The look is an original take on early-2000s streetball style.
+
+PHOTOS
+
+img/today.jpg  (Today tab background)
+  Title:   Grunge graffiti (Unsplash).jpg
+  Author:  Chris Barbalis cbarbalis
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Grunge_graffiti_(Unsplash).jpg
+
+img/dash.jpg  (Progress tab background)
+  Title:   Colorful wall graffiti (Unsplash).jpg
+  Author:  Scott Webb scottwebb
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Colorful_wall_graffiti_(Unsplash).jpg
+
+img/test.jpg  (Log test tab background)
+  Title:   Photo of a large graffiti tag in purple and green - a sprayed wall painting in black lines on a brick wall - free download image in high resolutions by Dutch photographer Fons Heijnsbroek, photo 2015.tif
+  Author:  Fons Heijnsbroek
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Photo_of_a_large_graffiti_tag_in_purple_and_green_-_a_sprayed_wall_painting_in_black_lines_on_a_brick_wall_-_free_download_image_in_high_resolutions_by_Dutch_photographer_Fons_Heijnsbroek,_photo_2015.tif
+
+img/week.jpg  (Log week tab background)
+  Title:   Chainlink fence Fence Barrier.jpg
+  Author:  Unknown author
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Chainlink_fence_Fence_Barrier.jpg
+
+img/ms.jpg  (Milestones tab background)
+  Title:   Angular Basketball Hoop.jpg
+  Author:  MarkBuckawicki
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Angular_Basketball_Hoop.jpg
+
+img/hist.jpg  (History tab background)
+  Title:   Free photo of large graffiti tags in blue and black on the wall in a small public garden - free download image in high resolutions by Dutch photographer Fons Heijnsbroek.tif
+  Author:  Fons Heijnsbroek
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Free_photo_of_large_graffiti_tags_in_blue_and_black_on_the_wall_in_a_small_public_garden_-_free_download_image_in_high_resolutions_by_Dutch_photographer_Fons_Heijnsbroek.tif
+
+img/set.jpg  (Settings tab background)
+  Title:   2024, photo of sprayed graffiti tags with a lot of textures on an old brick wall, near the street Hoogte Kadijk in Amsterdam city - free image of street art photography in high resolutions of The Netherlands by Fons Heijnsbroek.tif
+  Author:  Fons Heijnsbroek
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:2024,_photo_of_sprayed_graffiti_tags_with_a_lot_of_textures_on_an_old_brick_wall,_near_the_street_Hoogte_Kadijk_in_Amsterdam_city_-_free_image_of_street_art_photography_in_high_resolutions_of_The_Netherlands_by_Fons_Heijnsbroek.tif
+
+img/court.jpg  (spare (not used yet))
+  Title:   Basketball players and tennis wall mural 7th Brigade Park Chermside P1090111.jpg
+  Author:  John Robert McPherson
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Basketball_players_and_tennis_wall_mural_7th_Brigade_Park_Chermside_P1090111.jpg
+
+img/abstract.jpg  (spare (not used yet))
+  Title:   Graffiti on gray wall (Unsplash).jpg
+  Author:  Chris Barbalis cbarbalis
+  Licence: CC0
+  Source:  https://commons.wikimedia.org/wiki/File:Graffiti_on_gray_wall_(Unsplash).jpg
+
+img/nighthoop.jpg  (spare (not used yet))
+  Title:   Basketball on Camp Delaram II 120506-M-KH643-035.jpg
+  Author:  Staff Sgt. Raul Gonzalez
+  Licence: Public domain
+  Source:  https://commons.wikimedia.org/wiki/File:Basketball_on_Camp_Delaram_II_120506-M-KH643-035.jpg
+
+FONTS (in the fonts folder, licence files included)
+
+Sedgwick Ave Display - Copyright 2017 The Sedgwick Ave Project Authors. SIL Open Font License 1.1. github.com/google/fonts/tree/main/ofl/sedgwickavedisplay
+Bungee - Copyright 2023 The Bungee Project Authors. SIL Open Font License 1.1. github.com/google/fonts/tree/main/ofl/bungee
+Anton - Copyright 2020 The Anton Project Authors. SIL Open Font License 1.1. github.com/google/fonts/tree/main/ofl/anton
+Permanent Marker - Google Fonts (Font Diner). Apache License 2.0. github.com/google/fonts/tree/main/apache/permanentmarker
+Comic Neue - Copyright 2014 The Comic Neue Project Authors. SIL Open Font License 1.1. github.com/google/fonts/tree/main/ofl/comicneue

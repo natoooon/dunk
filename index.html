@@ -482,6 +482,13 @@ body::after{content:"photos CC0 · Wikimedia Commons · see CREDITS.txt";positio
 input.flash{animation:flash 1.2s ease}
 @keyframes flash{0%{box-shadow:0 0 0 0 #16a83a}30%{box-shadow:0 0 0 5px #16a83a66}100%{box-shadow:0 0 0 0 #16a83a00}}
 </style>
+<style id="hardening">
+/* stress-test fixes: no sideways scroll from 100vw header bands (Windows scrollbars), milestone rows fit small phones */
+html,body{overflow-x:hidden;overflow-x:clip}
+.ms>*{min-width:0}
+@media (max-width:700px){.sesstab td.ord{font-size:10px!important;letter-spacing:0!important;overflow-wrap:anywhere;line-height:1.15}}
+@media (max-width:480px){.ms{grid-template-columns:34px minmax(0,1fr) minmax(0,128px);row-gap:6px}.ms input.datein{width:100%}.ms>button.btn,.ms>span:last-child{grid-column:2/-1;justify-self:end}}
+</style>
 <style id="fd-mascot">
 /* ===== FD MASCOT: a different pose + spot on every tab (pure SVG/CSS + a tiny placer; no data/logic) ===== */
 main{position:relative;z-index:1}
@@ -531,14 +538,8 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
 @keyframes fdmPeek{0%,100%{transform:translateY(16px)}35%,70%{transform:translateY(0)}}
 @keyframes fdmSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}}
 @keyframes fdmWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+@media (max-width:1099px){main{padding-bottom:200px}}
 @media (prefers-reduced-motion:reduce){.fdm-layer *{animation:none!important}}
-</style>
-<style id="hardening">
-/* stress-test fixes: no sideways scroll from 100vw header bands (Windows scrollbars), milestone rows fit small phones */
-html,body{overflow-x:hidden;overflow-x:clip}
-.ms>*{min-width:0}
-@media (max-width:700px){.sesstab td.ord{font-size:10px!important;letter-spacing:0!important;overflow-wrap:anywhere;line-height:1.15}}
-@media (max-width:480px){.ms{grid-template-columns:34px minmax(0,1fr) minmax(0,128px);row-gap:6px}.ms input.datein{width:100%}.ms>button.btn,.ms>span:last-child{grid-column:2/-1;justify-self:end}}
 </style>
 </head>
 <body>
@@ -1585,7 +1586,7 @@ function place(){
     let st;
     if(b){st={position:'absolute',left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',right:'',bottom:'',zIndex:''};}
     else{ // phones / narrow windows: pinned bottom-right corner, still a different pose per tab
-      const v=VB[s.pose],W=s.pose==='toppeek'?130:150,k=W/v[2];
+      const small=innerWidth<480,v=VB[s.pose],W=(s.pose==='toppeek'?130:150)*(small?.72:1),k=W/v[2];
       st={position:'fixed',left:'auto',top:'auto',right:'6px',bottom:'4px',width:W+'px',zIndex:'60'};
       if(s.pose==='toppeek')st.bottom=(-(v[1]+v[3]-86)*k)+'px'; // fingers on the bottom edge of the screen
       if(s.pose==='sidepeek'){st.right='auto';st.left=(-(92-v[0])*k)+'px';st.bottom='-40px';} // peeking in from the left edge

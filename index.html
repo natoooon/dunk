@@ -533,6 +533,13 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
 @keyframes fdmWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
 @media (prefers-reduced-motion:reduce){.fdm-layer *{animation:none!important}}
 </style>
+<style id="hardening">
+/* stress-test fixes: no sideways scroll from 100vw header bands (Windows scrollbars), milestone rows fit small phones */
+html,body{overflow-x:hidden;overflow-x:clip}
+.ms>*{min-width:0}
+@media (max-width:700px){.sesstab td.ord{font-size:10px!important;letter-spacing:0!important;overflow-wrap:anywhere;line-height:1.15}}
+@media (max-width:480px){.ms{grid-template-columns:34px minmax(0,1fr) minmax(0,128px);row-gap:6px}.ms input.datein{width:100%}.ms>button.btn,.ms>span:last-child{grid-column:2/-1;justify-self:end}}
+</style>
 </head>
 <body>
 <!-- FD mascot: original artwork, drawn for this tracker -->
@@ -718,10 +725,10 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
     <details class="more"><summary>More (optional)</summary>
       <div class="fields">
         <label>Ankle / foot pain, 0–10 <input type="number" name="foot" min="0" max="10"></label>
-        <label>Training jumps <input type="number" name="jumpsTrain" min="0"></label>
-        <label>Basketball jumps <input type="number" name="jumpsBball" min="0"><small>Rough guess</small></label>
-        <label>Basketball hours <input type="number" step="0.5" name="bballHrs" min="0"></label>
-        <label>Gym sessions <input type="number" name="sessions" min="0"></label>
+        <label>Training jumps <input type="number" name="jumpsTrain" min="0" max="2000"></label>
+        <label>Basketball jumps <input type="number" name="jumpsBball" min="0" max="5000"><small>Rough guess</small></label>
+        <label>Basketball hours <input type="number" step="0.5" name="bballHrs" min="0" max="60"></label>
+        <label>Gym sessions <input type="number" name="sessions" min="0" max="21"></label>
       </div>
       <label style="margin-top:12px">Notes <textarea name="notes" rows="2"></textarea></label>
     </details>
@@ -744,10 +751,10 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
 <section id="set" class="hide">
   <form id="setForm" class="card formcard">
     <div class="group"><div class="label">Targets</div><div class="fields">
-      <label>Rim height, cm <input type="number" step="0.1" name="rim"></label>
-      <label>Clearance above rim, cm <input type="number" step="0.5" name="clear"><small>15 is a starting guess</small></label>
-      <label>Squat target, × BW <input type="number" step="0.05" name="squatBM"><small>THP reference</small></label>
-      <label>Clean target, × BW <input type="number" step="0.05" name="cleanBM"><small>THP reference</small></label>
+      <label>Rim height, cm <input type="number" step="0.1" name="rim" min="200" max="400" required></label>
+      <label>Clearance above rim, cm <input type="number" step="0.5" name="clear" min="0" max="60" required><small>15 is a starting guess</small></label>
+      <label>Squat target, × BW <input type="number" step="0.05" name="squatBM" min="0.5" max="4" required><small>THP reference</small></label>
+      <label>Clean target, × BW <input type="number" step="0.05" name="cleanBM" min="0.3" max="3" required><small>THP reference</small></label>
     </div></div>
     <button class="btn" type="submit">Save targets</button>
   </form>
@@ -777,16 +784,63 @@ const DEFAULT={
   program:{log:[]}};
 
 const clone=o=>JSON.parse(JSON.stringify(o));
-let db=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tests)return Object.assign(clone(DEFAULT),s);}catch(e){}return clone(DEFAULT);}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+/* ---------- data guards (stress-test fixes) ----------
+   Every number gets a sane range so a typo (or a bad backup file) can't freeze charts or break pages. */
+const LIM={bw:[25,250],reach:[120,300],sv:[0,70],av2:[0,80],av1:[0,80],maxReach:[150,420],cmj:[0,150],sj:[0,150],broad:[0,450],rsi:[0,6],squat:[0,400],clean:[0,250],s10:[0.8,5],s20:[1.5,8],
+  jumpsTrain:[0,2000],jumpsBball:[0,5000],bballSessions:[0,21],bballHrs:[0,60],sessions:[0,21],sleep:[0,24],soreness:[0,10],knee:[0,10],achilles:[0,10],foot:[0,10],
+  rim:[200,400],clear:[0,60],squatBM:[0.5,4],cleanBM:[0.3,3],kg:[0,500],reps:[0,100],touch:[150,420],jumps:[0,500]};
+const LIMNAME={bw:'Bodyweight',reach:'Standing reach',sv:'Standing vertical',av2:'Approach vertical',av1:'One-foot vertical',maxReach:'Max touch',cmj:'CMJ',sj:'Squat jump',broad:'Broad jump',rsi:'RSI',squat:'Back squat',clean:'Power clean',s10:'10 m sprint',s20:'20 m sprint',
+  jumpsTrain:'Training jumps',jumpsBball:'Basketball jumps',bballHrs:'Basketball hours',sessions:'Gym sessions',foot:'Ankle pain',rim:'Rim height',clear:'Clearance',squatBM:'Squat target',cleanBM:'Clean target',touch:'Best touch',jumps:'Jumps done',kg:'Weight',reps:'Reps'};
+const inLim=(k,v)=>{const l=LIM[k];return !l||(v>=l[0]&&v<=l[1]);};
+const fnum=(v,k)=>{const n=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?+v:NaN);return Number.isFinite(n)&&inLim(k,n)?n:null;};
+const isISO=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T00:00'));
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const str=(v,n=2000)=>typeof v==='string'?v.slice(0,n):(typeof v==='number'?String(v):'');
+let _uidN=0;const uid=()=>Date.now().toString(36)+(_uidN++).toString(36)+Math.random().toString(36).slice(2,5);
+const safeId=v=>(typeof v==='string'||typeof v==='number')&&/^[\w-]{1,40}$/.test(String(v))?String(v):uid();
+const TEST_KEYS=['bw','reach','sv','av2','av1','maxReach','cmj','sj','broad','rsi','squat','clean','s10','s20'];
+const WEEK_KEYS=['jumpsTrain','jumpsBball','bballSessions','bballHrs','sessions','sleep','soreness','knee','achilles','foot'];
+const EXTRA_KEYS=['av1','reach','broad','cmj','sj','rsi','s10','s20'];
+function cleanRow(r,keys){if(!isObj(r)||!isISO(r.date))return null;const o={id:safeId(r.id),date:r.date};
+  keys.forEach(k=>{const n=fnum(r[k],k);if(n!=null)o[k]=n;});const nt=str(r.notes);if(nt)o.notes=nt;
+  if(Number.isInteger(r.fromDay))o.fromDay=r.fromDay;return o;}
+const numArr=(a,k)=>Array.isArray(a)?a.slice(0,20).map(v=>fnum(v,k)):null;
+function cleanLogData(d){if(!isObj(d))return{};const o={};
+  for(const f of ['sets','reps'])if(isObj(d[f])){o[f]={};for(const k in d[f]){const a=numArr(d[f][k],f==='sets'?'kg':'reps');if(a&&/^[\w-]{1,40}$/.test(k))o[f][k]=a;}}
+  if(isObj(d.alt)){o.alt={};for(const k in d.alt){const t=str(d.alt[k],200);if(t)o.alt[k]=t;}}
+  const note=str(d.note);if(note)o.note=note;
+  for(const k of ['touch','jumps']){const n=fnum(d[k],k);if(n!=null)o[k]=n;}
+  if(d.src==='thp')o.src='thp';return o;}
+function sanitize(d){
+  const o=clone(DEFAULT);if(!isObj(d))return o;
+  if(isObj(d.settings))for(const k in o.settings){const n=fnum(d.settings[k],k);if(n!=null)o.settings[k]=n;}
+  if(Array.isArray(d.tests))o.tests=d.tests.map(r=>cleanRow(r,TEST_KEYS)).filter(Boolean);
+  o.weeks=Array.isArray(d.weeks)?d.weeks.map(r=>cleanRow(r,WEEK_KEYS)).filter(Boolean):[];
+  o.milestones={};if(isObj(d.milestones))MILESTONES.forEach(([id])=>{if(isISO(d.milestones[id]))o.milestones[id]=d.milestones[id];});
+  if(isObj(d.program)){const log=Array.isArray(d.program.log)?d.program.log:[];
+    o.program={log:log.filter(l=>isObj(l)&&isISO(l.date)&&(l.status==='done'||l.status==='missed')).map(l=>l.status==='missed'?{date:l.date,status:'missed'}:{day:Number.isInteger(l.day)?l.day:0,date:l.date,status:'done',data:cleanLogData(l.data)})};
+    if(d.program.seenGuide===true)o.program.seenGuide=true;}
+  if(isObj(d.extras)){o.extras={};for(const k in d.extras){if(!/^t?\d{1,2}$/.test(k)||!Array.isArray(d.extras[k]))continue;
+    o.extras[k]=d.extras[k].filter(isObj).map(e=>({id:safeId(e.id),name:str(e.name,60)||'Exercise',sets:Math.min(10,Math.max(1,Math.round(fnum(e.sets,'reps')||3))),reps:Math.min(100,Math.max(1,Math.round(fnum(e.reps,'reps')||10)))}));}}
+  o.ui={extras:isObj(d.ui)&&Array.isArray(d.ui.extras)?[...new Set(d.ui.extras.filter(k=>EXTRA_KEYS.includes(k)))]:[]};
+  return o;
+}
+let db=load(), saveWarned=false;
+function load(){const raw=localStorage.getItem(KEY);try{const s=JSON.parse(raw);if(isObj(s)&&s.tests){const c=sanitize(s);
+    /* if cleaning changed anything, keep the untouched original once, so nothing is ever lost */
+    try{if(JSON.stringify(c)!==JSON.stringify(Object.assign(clone(DEFAULT),s))&&!localStorage.getItem(KEY+'.original'))localStorage.setItem(KEY+'.original',raw);}catch(e){}
+    return c;}}catch(e){try{if(raw&&!localStorage.getItem(KEY+'.original'))localStorage.setItem(KEY+'.original',raw);}catch(e2){}}return clone(DEFAULT);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));saveWarned=false;return true;}
+  catch(e){toast('Not saved: browser storage is full or blocked. Export a backup in Settings.');saveWarned=true;return false;}}
+/* another tab (or window) saved: pick up its data so this one doesn't overwrite it */
+addEventListener('storage',e=>{if(e.key!==KEY)return;try{db=e.newValue?sanitize(JSON.parse(e.newValue)):clone(DEFAULT);if(typeof migrate==='function')migrate();render();toast('Updated from another tab');}catch(err){}});
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
 const byDate=a=>[...a].sort((x,y)=>x.date.localeCompare(y.date));
 const fmt=(v,d=1)=>v==null?'–':String(+(+v).toFixed(d));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>localISO(new Date());
 const shortDate=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600);}
+function toast(t){const e=document.getElementById('toast');if(saveWarned&&!/^Not saved/.test(t))return;e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),/^Not saved/.test(t)?6000:1600);}
 
 function latest(f,upTo){const t=byDate(db.tests).filter(x=>!upTo||x.date<=upTo);for(let i=t.length-1;i>=0;i--)if(t[i][f]!=null)return t[i][f];return null;}
 function jumpReach(t){
@@ -798,7 +852,7 @@ const ratio=(t,f)=>{const bw=t.bw??latest('bw',t.date);return(t[f]!=null&&bw)?t[
 
 /* ---------- hero: the wall ruler ---------- */
 function renderGauge(reach,jr,best,S){
-  const target=S.rim+S.clear, lo=Math.min(200,reach-15), hi=Math.max(330,target+10,(jr?.v||0)+10);
+  const target=S.rim+S.clear, lo=Math.max(100,Math.min(200,reach-15)), hi=Math.min(480,Math.max(330,target+10,(jr?.v||0)+10));
   const W=360,H=520,T=16,B=16, Y=v=>T+(hi-v)/(hi-lo)*(H-T-B), rx=96;
   const F='font-family="Bahnschrift,Arial Narrow,sans-serif" letter-spacing="1"';
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Jump reach compared with rim height">`;
@@ -895,12 +949,12 @@ function render(){
   if(lw){const pains=[['Knee',lw.knee],['Achilles',lw.achilles],['Ankle',lw.foot]].filter(p=>p[1]!=null),worst=Math.max(0,...pains.map(p=>p[1]));
     const [c,t]=worst>5?['var(--crit)','See a physio']:worst>=3?['#b07800','Ease off jumps']:['var(--good)','Good to go'];
     strip.push(`<div class="card stat" style="--cat:var(--good)"><div class="label">Body check · ${shortDate(lw.date)}${ibtn('pain')}</div><div class="flag" style="color:${c}">${t}</div>
-      <div class="meta">${pains.map(p=>`${p[0]} ${p[1]}`).join(' · ')||'No pain logged'}${lw.sleep!=null?` · Sleep ${fmt(lw.sleep)} h`:''}</div></div>`);}
+      <div class="meta">${pains.map(p=>`${p[0]} ${fmt(p[1],0)}`).join(' · ')||'No pain logged'}${lw.sleep!=null?` · Sleep ${fmt(lw.sleep)} h`:''}</div></div>`);}
   else strip.push(`<div class="card stat"><div class="label">Body check</div><div class="flag" style="color:var(--ink2)">No week logged</div><div class="meta">Log a week to track load and pain.</div></div>`);
   document.getElementById('strip').innerHTML=strip.join('');
 
   const nextId=MILESTONES.find(m=>!db.milestones[m[0]])?.[0];
-  document.getElementById('steps').innerHTML=MILESTONES.map(([id,n])=>`<button type="button" class="step ${db.milestones[id]?'done':id===nextId?'next':''}" data-mstap="${id}" title="${db.milestones[id]?'Done '+db.milestones[id]+' · tap to clear':'Tap when you do it'}"><i>${db.milestones[id]?'✓':''}</i>${n}</button>`).join('');
+  document.getElementById('steps').innerHTML=MILESTONES.map(([id,n])=>`<button type="button" class="step ${db.milestones[id]?'done':id===nextId?'next':''}" data-mstap="${id}" title="${db.milestones[id]?'Done '+esc(db.milestones[id])+' · tap to clear':'Tap when you do it'}"><i>${db.milestones[id]?'✓':''}</i>${n}</button>`).join('');
 
   const ser=(f,a=tests)=>a.filter(x=>x[f]!=null).map(x=>({x:x.date,y:x[f]}));
   const C=document.getElementById('charts');C.innerHTML='';
@@ -925,7 +979,7 @@ function render(){
 
 function renderMilestones(){
   document.getElementById('msList').innerHTML=MILESTONES.map(([id,n])=>{const d=db.milestones[id];
-    return `<div class="ms ${d?'done':''}"><button type="button" class="msdot" data-mstap="${id}" aria-label="${d?'Clear':'Mark done'}: ${n}">${d?'✓':''}</button><b>${n}</b><input type="date" data-ms="${id}" value="${d||''}" placeholder="Not yet" aria-label="${n} date">${d?`<button class="btn line sm" data-clear="${id}">Clear</button>`:'<span></span>'}</div>`;}).join('');
+    return `<div class="ms ${d?'done':''}"><button type="button" class="msdot" data-mstap="${id}" aria-label="${d?'Clear':'Mark done'}: ${n}">${d?'✓':''}</button><b>${n}</b><input type="date" data-ms="${id}" value="${esc(d||'')}" placeholder="Not yet" aria-label="${n} date">${d?`<button class="btn line sm" data-clear="${id}">Clear</button>`:'<span></span>'}</div>`;}).join('');
   upgradeDates(document.getElementById('msList'));
 }
 const TCOLS=[['date','Date'],['bw','BW'],['reach','Reach'],['sv','Stand'],['av2','Appr'],['av1','1-ft'],['maxReach','Touch'],['cmj','CMJ'],['sj','SJ'],['broad','Broad'],['rsi','RSI'],['squat','Squat'],['clean','Clean'],['s10','10m'],['s20','20m'],['notes','Notes']];
@@ -1010,7 +1064,7 @@ const STEPNAME={warm:'Warm-up',sprint:'Sprints',run:'Run',jumps:'Jumps',rule:'',
 /* his own extra exercises, per day slot (same every week). Not THP. */
 const slotKey=d=>(d.week===4?'t':'')+d.dow;
 const myExtras=d=>(db.extras?.[slotKey(d)]||[]);
-const dayItems=d=>[...d.items,...myExtras(d).map(e=>({...X('mine',esc(e.name),e.dose||`${e.sets}×${e.reps}`,'','','','x_'+e.id,e.sets,e.reps),xid:e.id}))];
+const dayItems=d=>[...d.items,...myExtras(d).map(e=>({...X('mine',esc(e.name),`${e.sets}×${e.reps}`,'','','','x_'+e.id,e.sets,e.reps),xid:e.id}))];
 
 function migrate(){db.program=db.program||{log:[]};}
 
@@ -1026,7 +1080,7 @@ function addDays(d,n){const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);retu
 function localISO(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 /* most recent logged weights for an exercise before session index i */
 function lastSets(key,before){const st=progState();for(let i=Math.min(before,st.done.length)-1;i>=0;i--){const s=st.done[i].data?.sets?.[key];if(st.done[i].data?.alt?.[key])continue;if(s&&s.some(v=>v!=null))return{sets:s,day:i};}return null;}
-const setsTxt=a=>a.map(v=>v??'–').join(' · ');
+const setsTxt=a=>a.map(v=>v==null?'–':fmt(v)).join(' · ');
 function fmtDose(t){if(!t)return'';return esc(t).replace(/(\d+×\d+(?:–\d+)?(?: s)?(?: each)?)/,'<b class="sx">$1</b>').replace(/(@ [\d.]+(?:–[\d.]+)? ?(?:kg|%|in)\*?|\d+ lb\+|empty bar → [\d.]+ kg|[\d.]+ (?:reps)|~\d+)/g,'<b class="ld">$1</b>');}
 
 let viewDay=null;
@@ -1054,17 +1108,17 @@ function renderToday(){
       const n=it.sets, cols=`style="grid-template-columns:40px repeat(${n},minmax(34px,52px))"`, head=Array.from({length:n},(_,s)=>`<span class="sh">${s+1}</span>`).join('');
       if(isCurrent){const prev=lastSets(it.key,idx);
         wbox=`<div class="setgrid${n>7?' many':''}" ${cols}><span class="rl">Set</span>${head}
-          <span class="rl">kg</span>${Array.from({length:n},(_,s)=>`<input type="number" step="0.5" inputmode="decimal" data-set="${it.key}:${s}" placeholder="${prev?.sets[s]??''}" aria-label="${it.name} set ${s+1} weight">`).join('')}
-          <span class="rl">Reps</span>${Array.from({length:n},(_,s)=>`<input type="number" step="1" inputmode="numeric" data-rep="${it.key}:${s}" placeholder="${it.reps}" aria-label="${it.name} set ${s+1} reps">`).join('')}</div>
+          <span class="rl">kg</span>${Array.from({length:n},(_,s)=>`<input type="number" step="0.5" inputmode="decimal" data-set="${it.key}:${s}" min="0" max="500" placeholder="${prev?.sets[s]==null?'':fmt(prev.sets[s])}" aria-label="${it.name} set ${s+1} weight">`).join('')}
+          <span class="rl">Reps</span>${Array.from({length:n},(_,s)=>`<input type="number" step="1" inputmode="numeric" data-rep="${it.key}:${s}" min="0" max="100" placeholder="${it.reps}" aria-label="${it.name} set ${s+1} reps">`).join('')}</div>
           ${prev?`<div class="prevsets">Last time: ${setsTxt(prev.sets)} kg · grey numbers are last time's weights</div>`:''}`;}
       else if(saved.sets?.[it.key]||saved.reps?.[it.key]){const W=saved.sets?.[it.key]||[],R=saved.reps?.[it.key]||[];
-        wbox=`${saved.alt?.[it.key]?`<div class="prevsets">${saved.alt[it.key]}</div>`:''}<div class="setgrid ro" ${cols}><span class="rl">Set</span>${head}<span class="rl">kg</span>${Array.from({length:n},(_,s)=>`<b>${W[s]??'–'}</b>`).join('')}<span class="rl">Reps</span>${Array.from({length:n},(_,s)=>`<span>${R[s]??'–'}</span>`).join('')}</div>`;}
+        wbox=`${saved.alt?.[it.key]?`<div class="prevsets">${esc(saved.alt[it.key])}</div>`:''}<div class="setgrid ro" ${cols}><span class="rl">Set</span>${head}<span class="rl">kg</span>${Array.from({length:n},(_,s)=>`<b>${W[s]==null?'–':fmt(W[s])}</b>`).join('')}<span class="rl">Reps</span>${Array.from({length:n},(_,s)=>`<span>${R[s]==null?'–':fmt(R[s],0)}</span>`).join('')}</div>`;}
     }
     return `<tr class="${pair?'pair':''} ${first?'pairtop':''}"><td class="ord">${lift?`<span class="stepn">${n}</span>${first?'<span class="ss">superset'+ibtn('superset')+'</span>':''}`:STEPNAME[it.step]}</td>
-      <td><span class="exname">${it.name}</span>${it.info?ibtn(it.info):''}${it.det?`<div class="exdet">${it.det}</div>`:''}${wbox}</td><td class="dose">${fmtDose(dose)}</td><td class="rest">${it.xid?`<button type="button" class="xdel" data-xdel="${it.xid}" title="Remove ${it.name}" aria-label="Remove ${it.name}">×</button>`:it.rest}</td></tr>`;}).join('');
+      <td><span class="exname">${it.name}</span>${it.info?ibtn(it.info):''}${it.det?`<div class="exdet">${it.det}</div>`:''}${wbox}</td><td class="dose">${fmtDose(dose)}</td><td class="rest">${it.xid?`<button type="button" class="xdel" data-xdel="${esc(it.xid)}" title="Remove ${it.name}" aria-label="Remove ${it.name}">×</button>`:it.rest}</td></tr>`;}).join('');
   const up=d.upper?UPPER[d.upper]:null;
-  const logInputs=(d.log||[]).map(([k,n,inf])=>`<label>${n}${inf?ibtn(inf):''}<input type="number" step="0.5" name="${k}"></label>`).join('');
-  const savedExtra=(d.log||[]).filter(([k])=>saved[k]!=null).map(([k,n])=>`${n}: <b>${saved[k]}</b>`).join(' · ');
+  const logInputs=(d.log||[]).map(([k,n,inf])=>`<label>${n}${inf?ibtn(inf):''}<input type="number" step="0.5" name="${k}" min="${LIM[k]?.[0]??0}" max="${LIM[k]?.[1]??''}"></label>`).join('');
+  const savedExtra=(d.log||[]).filter(([k])=>saved[k]!=null).map(([k,n])=>`${n}: <b>${fmt(saved[k])}</b>`).join(' · ');
 
   const prompts=[];
   if(!db.program.seenGuide)prompts.push(`<div class="prompt"><b>How this works</b><ol>
@@ -1098,7 +1152,7 @@ function renderToday(){
       <table class="sesstab"><tr><th></th><th>Exercise</th><th>Week ${wk}${d.week===3?' (until 3 opens)':''}</th><th>Rest</th></tr>${rows}</table>
       <details class="addx"><summary>+ Add my own exercise</summary>
         <form id="addXForm" class="addxform"><input name="name" placeholder="Exercise, e.g. calf raise" required maxlength="60">
-          <label>Sets <input type="number" name="sets" min="1" max="10" value="3"></label><label>Reps <input type="number" name="reps" min="1" max="50" value="10"></label>
+          <label>Sets <input type="number" name="sets" min="1" max="10" step="1" value="3"></label><label>Reps <input type="number" name="reps" min="1" max="100" step="1" value="10"></label>
           <button class="btn sm" type="submit">Add</button>
           <span class="meta">Shows on every ${esc(d.name)} day. Not part of THP.</span></form></details>
       ${up?`<div class="upper"><span class="label">Then ${up[0]}</span><p>${up[1]}</p></div>`:''}
@@ -1109,6 +1163,7 @@ function renderToday(){
           <button class="btn rim" type="submit">Done</button>
           ${st.missedToday?'<span class="meta">Marked missed today</span>':'<button class="btn line" type="button" id="missBtn">Missed today</button>'}
           ${st.log.length?'<button class="linkbtn" type="button" id="undoBtn">Undo last</button>':''}</div></form>`:''}
+      ${finished&&viewDay==null&&st.log.length?'<div class="row" style="margin-top:14px"><span class="meta">Block complete.</span><button class="linkbtn" type="button" id="undoBtn">Undo last</button></div>':''}
     </div>
     <div class="prompts">${prompts.join('')||'<div class="prompt quiet">Nothing else due today.</div>'}</div>
    </div>`;
@@ -1117,17 +1172,21 @@ function renderToday(){
 document.addEventListener('submit',e=>{
   if(e.target.id!=='addXForm')return; e.preventDefault();
   const st=progState(), d=PLAN[viewDay??Math.min(st.pos,PLAN.length-1)], f=new FormData(e.target), name=String(f.get('name')||'').trim(); if(!name)return;
-  db.extras=db.extras||{}; (db.extras[slotKey(d)]=db.extras[slotKey(d)]||[]).push({id:Date.now().toString(36),name,sets:Math.min(10,Math.max(1,num(f.get('sets'))||3)),reps:num(f.get('reps'))||10});
+  db.extras=db.extras||{}; (db.extras[slotKey(d)]=db.extras[slotKey(d)]||[]).push({id:uid(),name:name.slice(0,60),sets:Math.min(10,Math.max(1,Math.round(num(f.get('sets'))||3))),reps:Math.min(100,Math.max(1,Math.round(num(f.get('reps'))||10)))});
   save(); renderToday(); toast(`Added ${name}`);
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-xdel]'); if(!b)return;
   const st=progState(), k=slotKey(PLAN[viewDay??Math.min(st.pos,PLAN.length-1)]);
-  db.extras[k]=(db.extras[k]||[]).filter(x=>x.id!==b.dataset.xdel); save(); renderToday(); toast('Removed');
+  db.extras=db.extras||{};db.extras[k]=(db.extras[k]||[]).filter(x=>x.id!==b.dataset.xdel); save(); renderToday(); toast('Removed');
 });
 document.addEventListener('submit',e=>{
   if(e.target.id!=='sessForm')return; e.preventDefault();
   const st=progState(); if(st.pos>=PLAN.length)return;
+  if(Date.now()-(window._lastDone||0)<1500)return;
+  const bad=[...e.target.closest('#today').querySelectorAll('input[type="number"]')].find(i=>i.value!==''&&(!Number.isFinite(+i.value)||(i.min!==''&&+i.value<+i.min)||(i.max!==''&&+i.value>+i.max)));
+  if(bad){toast(`${bad.getAttribute('aria-label')||bad.name||'A number'} looks wrong (${bad.min}–${bad.max})`);bad.focus();return;}
+  window._lastDone=Date.now();
   const p=PLAN[st.pos], pit=dayItems(PLAN[st.pos]), data={sets:{}};
   document.querySelectorAll('#today [data-set]').forEach(inp=>{const[k,s]=inp.dataset.set.split(':');data.sets[k]=data.sets[k]||Array(pit.find(i=>i.key===k).sets).fill(null);data.sets[k][+s]=num(inp.value);});
   data.reps={};
@@ -1135,9 +1194,9 @@ document.addEventListener('submit',e=>{
     let v=num(inp.value); if(v==null&&data.sets[k]?.[+s]!=null&&it.reps)v=+it.reps; data.reps[k][+s]=v;});
   for(const k in data.sets)if(data.sets[k].every(v=>v==null))delete data.sets[k];
   for(const k in data.reps)if(data.reps[k].every(v=>v==null))delete data.reps[k];
-  new FormData(e.target).forEach((v,k)=>{if(k==='note'){if(v)data.note=v;}else{const n=num(v);if(n!=null)data[k]=n;}});
+  new FormData(e.target).forEach((v,k)=>{if(k==='note'){if(v)data.note=String(v).slice(0,2000);}else{const n=num(v);if(n!=null)data[k]=n;}});
   db.program.log.push({day:st.pos+1,date:today(),status:'done',data});
-  if(data.touch!=null)db.tests.push({id:Date.now().toString(36),date:today(),maxReach:data.touch,notes:`Jump Day, week ${p.week}`});
+  if(data.touch!=null)db.tests.push({id:uid(),date:today(),maxReach:data.touch,notes:`Jump Day, week ${p.week}`,fromDay:st.pos+1});
   viewDay=null; save(); render(); window.scrollTo(0,0); toast(`Day ${st.pos+1} done`);
 });
 document.addEventListener('click',e=>{
@@ -1145,7 +1204,10 @@ document.addEventListener('click',e=>{
   if(e.target.id==='backToday'){viewDay=null;renderToday();return;}
   if(e.target.id==='gotIt'){db.program.seenGuide=true;save();renderToday();return;}
   if(e.target.id==='missBtn'){db.program.log.push({date:today(),status:'missed'});save();render();toast('Missed day logged. Plan moved back a day.');return;}
-  if(e.target.id==='undoBtn'){const l=db.program.log.pop();save();render();toast(l&&l.status==='missed'?'Missed day removed':'Last session undone');return;}
+  if(e.target.id==='undoBtn'){const l=db.program.log[db.program.log.length-1];if(!l)return;
+    if(!confirm(l.status==='missed'?`Remove the missed day on ${shortDate(l.date)}?`:`Undo Day ${l.day} (${shortDate(l.date)})? The weights you logged for it will be deleted.`))return;
+    db.program.log.pop();if(l.status==='done')db.tests=db.tests.filter(t=>!(t.fromDay===l.day&&t.date===l.date));
+    save();render();toast(l.status==='missed'?'Missed day removed':'Last session undone');return;}
   const g=e.target.closest('[data-go]'); if(g){document.querySelector(`nav button[data-tab="${g.dataset.go}"]`).click();window.scrollTo(0,0);return;}
   const ib=e.target.closest('[data-info]'); if(ib){e.preventDefault();showInfo(ib.dataset.info);}
 });
@@ -1163,7 +1225,7 @@ const EXTRA=[['av1','One-foot approach','in','jump',0.5,'av1'],['reach','Standin
   ['cmj','CMJ','cm','elastic',0.5,'cmj'],['sj','Squat jump','cm','elastic',0.5,'sj'],['rsi','RSI','','elastic',0.01,'rsi'],
   ['s10','10 m sprint','s','speed',0.01,'sprint'],['s20','20 m sprint','s','speed',0.01,'sprint']];
 function tile([k,n,u,c,st,inf],removable){return `<label class="tile" style="--cat:${CAT[c]}"><span class="tname">${n}${ibtn(inf)}${removable?`<button type="button" class="rm" data-rm="${k}" aria-label="Remove ${n}">×</button>`:''}</span>
-  <span class="tin"><input type="number" step="${st}" name="${k}" inputmode="decimal"><em>${u}</em></span></label>`;}
+  <span class="tin"><input type="number" step="${st}" name="${k}" inputmode="decimal" min="${LIM[k][0]}" max="${LIM[k][1]}"><em>${u}</em></span></label>`;}
 function renderTestTiles(){
   db.ui=db.ui||{extras:[]};const f=document.getElementById('testForm'),keep={};
   f.querySelectorAll('.tile input').forEach(i=>{if(i.value)keep[i.name]=i.value;});
@@ -1461,13 +1523,16 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==b.dataset.tab));
   setTheme(b.dataset.tab);cal.classList.add('hide');
 });
-function formToObj(f){const o={id:Date.now().toString(36)};new FormData(f).forEach((v,k)=>{if(k==='date'||k==='notes'){if(v)o[k]=v;}else{const n=num(v);if(n!=null)o[k]=n;}});return o;}
+function formToObj(f){const o={id:uid()};new FormData(f).forEach((v,k)=>{if(k==='date'){if(isISO(v))o.date=v;}else if(k==='notes'){if(v)o.notes=String(v).slice(0,2000);}else{const n=num(v);if(n!=null)o[k]=n;}});if(!o.date)o.date=today();return o;}
+/* first out-of-range value in a form, as a message; null if all fine */
+function badValue(o){for(const k in o){if(typeof o[k]!=='number'||!LIM[k])continue;if(!inLim(k,o[k]))return `${LIMNAME[k]||k} looks wrong: ${o[k]}. Allowed ${LIM[k][0]}–${LIM[k][1]}.`;}return null;}
 document.getElementById('testForm').onsubmit=e=>{e.preventDefault();const o=formToObj(e.target);
   if(Object.keys(o).length<=2){toast('Enter at least one result');return;}
+  const bad=badValue(o);if(bad){toast(bad);return;}
   db.tests.push(o);save();e.target.reset();e.target.date.value=today();renderTestTiles();render();toast('Test saved');};
-document.getElementById('weekForm').onsubmit=e=>{e.preventDefault();db.weeks.push(formToObj(e.target));save();e.target.reset();e.target.date.value=mondayISO();wireSliders();render();toast('Check-in saved');};
-document.getElementById('setForm').onsubmit=e=>{e.preventDefault();const f=e.target;for(const k in db.settings){const n=num(f[k].value);if(n!=null)db.settings[k]=n;}save();render();toast('Targets saved');};
-document.addEventListener('change',e=>{const id=e.target.dataset?.ms;if(id){if(e.target.value)db.milestones[id]=e.target.value;else delete db.milestones[id];save();render();toast('Milestone saved');}});
+document.getElementById('weekForm').onsubmit=e=>{e.preventDefault();const o=formToObj(e.target),bad=badValue(o);if(bad){toast(bad);return;}db.weeks.push(o);save();e.target.reset();e.target.date.value=mondayISO();wireSliders();render();toast('Check-in saved');};
+document.getElementById('setForm').onsubmit=e=>{e.preventDefault();const f=e.target,o={};for(const k in db.settings){const n=num(f[k].value);if(n!=null)o[k]=n;}const bad=badValue(o);if(bad){toast(bad);return;}Object.assign(db.settings,o);save();render();toast('Targets saved');};
+document.addEventListener('change',e=>{const id=e.target.dataset?.ms;if(id){if(isISO(e.target.value))db.milestones[id]=e.target.value;else delete db.milestones[id];save();render();toast('Milestone saved');}});
 document.addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
   if(del){const[k,id]=del.dataset.del.split(':');if(confirm('Delete this entry?')){db[k]=db[k].filter(r=>r.id!==id);save();render();toast('Entry deleted');}return;}
@@ -1476,8 +1541,10 @@ document.addEventListener('click',e=>{
 document.getElementById('exportBtn').onclick=()=>{const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download=`first-dunk-backup-${today()}.json`;a.click();toast('Exported');};
 document.getElementById('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;
-  file.text().then(t=>{const d=JSON.parse(t);if(!d.tests||!d.settings)throw 0;
-    if(confirm('Replace current data with this backup?')){db=Object.assign(clone(DEFAULT),d);migrate();save();render();toast('Imported');}})
+  if(file.size>5e6){alert('That file is too big to be a First Dunk backup.');e.target.value='';return;}
+  file.text().then(t=>{const d=JSON.parse(t);if(!isObj(d)||!Array.isArray(d.tests)||!isObj(d.settings))throw 0;
+    const c=sanitize(d),dropped=d.tests.length-c.tests.length+(Array.isArray(d.weeks)?d.weeks.length-c.weeks.length:0);
+    if(confirm(`Replace current data with this backup? (${c.tests.length} tests, ${c.weeks.length} check-ins, ${c.program.log.filter(l=>l.status==='done').length} sessions${dropped?`; ${dropped} broken entries will be skipped`:''})`)){db=c;migrate();save();render();toast('Imported');}})
   .catch(()=>alert('This file is not a First Dunk backup.'));e.target.value='';};
 document.getElementById('resetBtn').onclick=()=>{if(confirm('Delete all data? Export first if unsure.')){localStorage.removeItem(KEY);db=clone(DEFAULT);render();toast('All data deleted');}};
 document.getElementById('testForm').date.value=today();

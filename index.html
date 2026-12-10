@@ -615,10 +615,24 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
   <path fill="#c4834f" d="M-14 -2 Q-18 22 -2 25 Q16 24 14 -2 Z"/>
   <path stroke-width="2.5" d="M-8 13 Q-9 19 -4 22 M0 15 Q0 21 4 22 M7 12 Q8 17 11 17"/>
  </g>
- <g id="fdm-hand">
-  <path fill="#c4834f" d="M-13 -2 L13 -2 Q17 14 13 23 L-13 23 Q-17 14 -13 -2 Z"/>
-  <path stroke-width="2.5" d="M-6 9 L-6 22 M0 9 L0 22 M6 9 L6 22"/>
-  <path fill="#c4834f" d="M-13 3 Q-23 7 -20 15 Q-16 17 -12 13"/>
+ <g id="fdm-hand" stroke-width="3">
+  <path fill="#c4834f" d="M-10 4 Q-20 6 -21 15 Q-21 21 -16 21 Q-13 16 -9 13 Z"/>
+  <rect x="-12.5" y="11" width="6.5" height="15" rx="3.2" fill="#c4834f"/>
+  <rect x="-6" y="11" width="6.5" height="18" rx="3.2" fill="#c4834f"/>
+  <rect x="0.5" y="11" width="6.5" height="17" rx="3.2" fill="#c4834f"/>
+  <rect x="7" y="11" width="6" height="13" rx="3" fill="#c4834f"/>
+  <path fill="#c4834f" d="M-12 -1 L12 -1 Q14 8 13 16 Q0 19 -13 16 Q-14 8 -12 -1 Z"/>
+  <path fill="url(#fdDots)" stroke="none" opacity=".5" d="M5 1 L12 1 Q13 8 12 15 L5 16 Z"/>
+ </g>
+ <g id="fdm-point">
+  <rect x="-4" y="12" width="8" height="24" rx="4" fill="#c4834f" stroke-width="3"/>
+  <use href="#fdm-fist"/>
+ </g>
+ <g id="fdm-tips" stroke-width="3">
+  <rect x="-14" y="-5" width="7" height="14" rx="3.5" fill="#c4834f"/>
+  <rect x="-7" y="-5" width="7" height="16" rx="3.5" fill="#c4834f"/>
+  <rect x="0" y="-5" width="7" height="15" rx="3.5" fill="#c4834f"/>
+  <rect x="7" y="-5" width="6.5" height="12" rx="3.2" fill="#c4834f"/>
  </g>
  <g id="fdm-ball">
   <circle r="18" fill="#ff7a1f"/>
@@ -632,17 +646,17 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
  </g>
 </defs></svg>
 <div id="fdmBack" class="fdm-layer" aria-hidden="true">
-<svg data-pose="sidepeek" viewBox="40 -16 200 210" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-lean"><g class="fdm-up"><use href="#fdm-torso"/><use href="#fdm-delts"/><g transform="translate(176 110) rotate(-10)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(8)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g></g></g></g></svg>
-<svg data-pose="cross" viewBox="-4 -16 248 276" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><ellipse class="fdm-sh" cx="120" cy="254" rx="82" ry="7" fill="#121212" stroke="none" opacity=".45"/><g class="fdm-bob"><use href="#fdm-leg"/><use href="#fdm-leg" transform="translate(240 0) scale(-1 1)"/><use href="#fdm-shorts"/><g class="fdm-up"><use href="#fdm-torso"/><use href="#fdm-delts"/><g transform="translate(64 110) rotate(25)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-125)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><g transform="translate(176 110) rotate(-25)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(125)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><g class="fdm-hd fdm-nod"><use href="#fdm-head"/></g></g></g></g></svg>
-<svg data-pose="toppeek" viewBox="40 -16 160 150" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-peek"><g class="fdm-hd fdm-look"><use href="#fdm-head"/></g></g></g></svg>
+<svg data-pose="sidepeek" viewBox="60 -16 180 240" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-lean"><g class="fdm-up"><use href="#fdm-torso"/><use href="#fdm-delts"/><g transform="translate(176 110) rotate(-6)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(14)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g></g></g><path fill="#c4834f" d="M92 90 Q108 92 108 106 Q108 120 92 122 Z M92 140 Q108 142 108 156 Q108 170 92 172 Z"/></g></svg>
+<svg data-pose="cross" viewBox="-4 -16 248 276" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><ellipse class="fdm-sh" cx="120" cy="254" rx="82" ry="7" fill="#121212" stroke="none" opacity=".45"/><g class="fdm-bob"><use href="#fdm-leg"/><use href="#fdm-leg" transform="translate(240 0) scale(-1 1)"/><use href="#fdm-shorts"/><g class="fdm-up"><use href="#fdm-torso"/><path fill="#c4834f" d="M50 104 Q36 132 44 162 L68 164 Q76 132 74 108 Z"/><path fill="#c4834f" d="M190 104 Q204 132 196 162 L172 164 Q164 132 166 108 Z"/><path fill="url(#fdDots)" stroke="none" opacity=".55" d="M186 112 Q198 134 192 160 L184 160 Q190 134 182 112 Z"/><use href="#fdm-delts"/><path fill="#c4834f" d="M196 150 Q204 166 192 174 L84 178 Q70 176 70 164 L82 156 Z"/><path fill="url(#fdDots)" stroke="none" opacity=".55" d="M100 170 L190 166 Q196 170 190 174 L96 177 Z"/><path fill="#c4834f" d="M44 146 Q36 164 52 172 L160 158 Q170 154 168 142 L60 140 Q48 140 44 146 Z"/><path fill="#19c3ff" d="M142 141 L156 142 L157 158 L143 160 Z"/><use href="#fdm-tips" transform="translate(171 140) scale(.95)"/><path stroke="#fff" stroke-width="3" d="M58 146 Q90 143 120 143"/><g class="fdm-hd fdm-nod"><use href="#fdm-head"/></g></g></g></g></svg>
+<svg data-pose="toppeek" viewBox="40 -16 160 122" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-peek"><g class="fdm-hd fdm-look"><use href="#fdm-head"/></g></g><path fill="#c4834f" d="M56 86 Q57 74 70 73 Q83 74 84 86 Z M156 86 Q157 74 170 73 Q183 74 184 86 Z"/></g></svg>
 </div>
 <div id="fdmFront" class="fdm-layer" aria-hidden="true">
 <svg data-pose="dribble" viewBox="-4 -16 248 276" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><use class="fdm-burstuse" href="#fdm-burst"/><ellipse class="fdm-sh" cx="120" cy="254" rx="82" ry="7" fill="#121212" stroke="none" opacity=".45"/><ellipse class="fdm-bsh" cx="206" cy="255" rx="16" ry="4" fill="#121212" stroke="none" opacity=".45"/><g class="fdm-bob"><use href="#fdm-leg"/><use href="#fdm-leg" transform="translate(240 0) scale(-1 1)"/><use href="#fdm-shorts"/><g class="fdm-up"><g class="fdm-drib"><g transform="translate(176 108) rotate(-24)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(6)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-hand"/></g></g></g></g><use href="#fdm-torso"/><use href="#fdm-delts"/><g class="fdm-flex"><g transform="translate(64 110) rotate(100)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(85)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g></g></g><g transform="translate(206 202)"><g class="fdm-dribble"><use href="#fdm-ball"/></g></g></g></svg>
-<svg data-pose="sit" viewBox="10 -86 230 340" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-bob"><g class="fdm-kickL"><g transform="translate(83 184) rotate(6)"><use href="#fdm-shin"/></g></g><g class="fdm-kickR"><g transform="translate(157 184) rotate(-6) scale(-1 1)"><use href="#fdm-shin"/></g></g><use href="#fdm-shorts-sit"/><g class="fdm-up"><g transform="translate(64 110) rotate(20)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-30)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><use href="#fdm-torso"/><use href="#fdm-delts"/><g transform="translate(176 110) rotate(-150)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-25)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-hand"/></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g><path stroke-width="3" d="M203 12 L203 -10"/><g transform="translate(203 -28)"><g class="fdm-spin"><use href="#fdm-ball"/></g></g><path class="fdm-swoosh" stroke="#fff" stroke-width="3" d="M175 -34 Q203 -52 231 -34 M179 -18 Q203 -6 229 -20"/></g></g></g></svg>
-<svg data-pose="sidepeek" viewBox="40 -16 200 210" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(116 100) rotate(90)"><use href="#fdm-hand"/></g><g transform="translate(116 150) rotate(90)"><use href="#fdm-hand"/></g></g></svg>
+<svg data-pose="sit" viewBox="10 -86 230 340" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-bob"><g class="fdm-kickL"><g transform="translate(83 184) rotate(6)"><use href="#fdm-shin"/></g></g><g class="fdm-kickR"><g transform="translate(157 184) rotate(-6) scale(-1 1)"><use href="#fdm-shin"/></g></g><use href="#fdm-shorts-sit"/><g class="fdm-up"><g transform="translate(64 110) rotate(20)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-30)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-fist"/></g></g></g><use href="#fdm-torso"/><use href="#fdm-delts"/><g transform="translate(176 110) rotate(-150)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-25)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-point"/></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g><g transform="translate(201 -10)"><g class="fdm-spin"><use href="#fdm-ball"/></g></g><path class="fdm-swoosh" stroke="#fff" stroke-width="3" d="M173 -20 Q201 -38 229 -20 M177 -4 Q201 8 227 -6"/></g></g></g></svg>
+<svg data-pose="sidepeek" viewBox="60 -16 180 240" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><use href="#fdm-tips" transform="translate(92 106) rotate(90)"/><use href="#fdm-tips" transform="translate(92 156) rotate(90)"/></g></svg>
 <svg data-pose="dunk" viewBox="-10 -104 260 370" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><use class="fdm-burstuse" href="#fdm-burst" transform="translate(0 -30)"/><g class="fdm-fly"><g transform="translate(83 196) rotate(55)"><use href="#fdm-shin"/></g><g transform="translate(157 200) rotate(-8) scale(-1 1)"><use href="#fdm-shin"/></g><use href="#fdm-shorts"/><g class="fdm-up"><use href="#fdm-torso"/><use href="#fdm-delts"/><g class="fdm-hd"><use href="#fdm-head"/></g><g transform="translate(120 -26) scale(1.7)"><g class="fdm-hold"><use href="#fdm-ball"/></g></g><g transform="translate(64 110) rotate(172)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(24)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(-10)"><use href="#fdm-hand"/></g></g></g><g transform="translate(176 110) rotate(-172)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-24)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(10)"><use href="#fdm-hand"/></g></g></g></g><path stroke="#fff" stroke-width="4" d="M60 236 L60 258 M100 240 L100 270 M140 244 L140 266 M180 240 L180 262"/></g></g></svg>
-<svg data-pose="toppeek" viewBox="40 -16 160 150" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><use href="#fdm-hand" transform="translate(88 100)"/><use href="#fdm-hand" transform="translate(152 100) scale(-1 1)"/></g></svg>
-<svg data-pose="hang" viewBox="14 -8 232 268" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-swing"><g transform="translate(64 110) rotate(178)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(0)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-hand"/></g></g></g><g class="fdm-kickL"><g transform="translate(83 196) rotate(24)"><use href="#fdm-shin"/></g></g><g class="fdm-kickR"><g transform="translate(157 196) rotate(-24) scale(-1 1)"><use href="#fdm-shin"/></g></g><use href="#fdm-shorts"/><use href="#fdm-torso"/><use href="#fdm-delts"/><g class="fdm-wave"><g transform="translate(176 110) rotate(-130)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-30)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-hand"/></g></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g></g></g></svg>
+<svg data-pose="toppeek" viewBox="40 -16 160 122" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><use href="#fdm-tips" transform="translate(70 86)"/><use href="#fdm-tips" transform="translate(170 86) scale(-1 1)"/></g></svg>
+<svg data-pose="hang" viewBox="14 -8 232 268" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="fdm-swing"><g transform="translate(64 110) rotate(178)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(0)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(-88)"><use href="#fdm-hand"/></g></g></g><g class="fdm-kickL"><g transform="translate(83 196) rotate(24)"><use href="#fdm-shin"/></g></g><g class="fdm-kickR"><g transform="translate(157 196) rotate(-24) scale(-1 1)"><use href="#fdm-shin"/></g></g><use href="#fdm-shorts"/><use href="#fdm-torso"/><use href="#fdm-delts"/><g class="fdm-wave"><g transform="translate(176 110) rotate(-130)"><use href="#fdm-upper"/><g transform="translate(0 44) rotate(-30)"><use href="#fdm-fore"/><g transform="translate(0 38) rotate(0)"><use href="#fdm-hand"/></g></g></g></g><g class="fdm-hd"><use href="#fdm-head"/></g></g></g></svg>
 </div>
 <header>
   <div class="brand">First <b>Dunk</b></div>
@@ -1471,7 +1485,7 @@ upgradeDates();setTheme('today');migrate();renderTestTiles();render();addFieldIn
 </script>
 <script id="fd-mascot-js">
 (()=>{
-const VB={dribble:[-4,-16,248,276],sit:[10,-86,230,340],sidepeek:[40,-16,200,210],cross:[-4,-16,248,276],dunk:[-10,-104,260,370],toppeek:[40,-16,160,150],hang:[14,-8,232,268]};
+const VB={dribble:[-4,-16,248,276],sit:[10,-86,230,340],sidepeek:[60,-16,180,240],cross:[-4,-16,248,276],dunk:[-10,-104,260,370],toppeek:[40,-16,160,122],hang:[14,-8,232,268]};
 // px of artwork point (ax,ay) for a box at (L,T) of width W
 const at=(pose,W,ax,ay)=>{const v=VB[pose],k=W/v[2];return[(ax-v[0])*k,(ay-v[1])*k];};
 const box=(pose,W,ax,ay,px,py)=>{const o=at(pose,W,ax,ay);return[px-o[0],py-o[1],W];};
@@ -1482,15 +1496,15 @@ const SPOTS={
  // Progress: sitting on the top edge of the last stat card, legs dangling in front
  dash:{pose:'sit',wide(){const a=R('#strip .stat:last-child');if(!a)return null;return box('sit',190,120,180,a.r-88,a.t+8);}},
  // Log test: hiding behind the form's right edge, hands wrapped round it
- test:{pose:'sidepeek',wide(){const a=R('#testForm');if(!a)return null;return box('sidepeek',250,116,0,a.r,a.t+70);}},
+ test:{pose:'sidepeek',wide(){const a=R('#testForm');if(!a)return null;return box('sidepeek',250,92,0,a.r,a.t+60).concat([{x:a.r}]);}},
  // Log week: arms crossed, leaning on the form's right side
- week:{pose:'cross',wide(){const a=R('#weekForm');if(!a)return null;return box('cross',250,62,254,a.r,a.b);}},
+ week:{pose:'cross',wide(){const a=R('#weekForm');if(!a)return null;return box('cross',250,40,254,a.r,a.b);}},
  // Milestones: mid-air dunk beside the list
  ms:{pose:'dunk',wide(){const a=R('#ms .card');if(!a)return null;return box('dunk',250,120,0,a.r+150,a.t+120);}},
  // History: peeking over the top of the tests table, fingers on the edge
- hist:{pose:'toppeek',wide(){const a=R('#testTable');if(!a)return null;return box('toppeek',170,120,106,a.r-290,a.t+2);}},
+ hist:{pose:'toppeek',wide(){const a=R('#testTable');if(!a)return null;return box('toppeek',180,120,86,a.r-290,a.t+2).concat([{y:a.t+2}]);}},
  // Settings: one-arm hang from the form's top-right corner, waving
- set:{pose:'hang',wide(){const a=R('#setForm');if(!a)return null;return box('hang',230,66,22,a.r-6,a.t+2);}}
+ set:{pose:'hang',wide(){const a=R('#setForm');if(!a)return null;return box('hang',230,58,26,a.r-4,a.t+1);}}
 };
 const back=document.getElementById('fdmBack'),front=document.getElementById('fdmFront');
 function place(){
@@ -1504,9 +1518,15 @@ function place(){
     let st;
     if(b){st={position:'absolute',left:b[0]+'px',top:b[1]+'px',width:b[2]+'px',right:'',bottom:'',zIndex:''};}
     else{ // phones / narrow windows: pinned bottom-right corner, still a different pose per tab
-      const v=VB[s.pose],W=s.pose==='toppeek'?120:150;
-      st={position:'fixed',left:'auto',top:'auto',right:'6px',bottom:(s.pose==='toppeek'?-(v[3]-122)*W/v[2]:s.pose==='sidepeek'?-30:4)+'px',width:W+'px',zIndex:'60'};}
-    const v=VB[s.pose];st.height=(parseFloat(st.width)*v[3]/v[2])+'px';
+      const v=VB[s.pose],W=s.pose==='toppeek'?130:150,k=W/v[2];
+      st={position:'fixed',left:'auto',top:'auto',right:'6px',bottom:'4px',width:W+'px',zIndex:'60'};
+      if(s.pose==='toppeek')st.bottom=(-(v[1]+v[3]-86)*k)+'px'; // fingers on the bottom edge of the screen
+      if(s.pose==='sidepeek'){st.right='auto';st.left=(-(92-v[0])*k)+'px';st.bottom='-40px';} // peeking in from the left edge
+    }
+    const v=VB[s.pose],H=parseFloat(st.width)*v[3]/v[2];st.height=H+'px';
+    // the part tucked behind a card is cut away, so it can't show through see-through cards
+    st.clipPath='';const c=b&&b[3];
+    if(c&&L===back)st.clipPath=c.x!=null?`inset(-60px -60px -60px ${c.x-b[0]}px)`:`inset(-60px -60px ${H-(c.y-b[1])}px -60px)`;
     Object.assign(L.style,st);L.classList.add('on');
   });
 }

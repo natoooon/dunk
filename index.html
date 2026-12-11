@@ -769,6 +769,17 @@ body:has(.vsheet:not(.hide)) .fdm-layer,body:has(.cal:not(.hide)) .fdm-layer{opa
   </div>
 </section>
 </main>
+<footer id="shareFoot" style="position:relative;z-index:2;text-align:center;padding:28px 16px 60px">
+  <div style="font:13px var(--chunk,var(--disp));letter-spacing:.6px;text-transform:uppercase;color:#fff;margin-bottom:10px;text-shadow:0 1px 3px #000">Training with friends? Send them the tracker</div>
+  <button type="button" class="talkbtn" id="shareBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Copy link for friends</span></button>
+  <div style="margin-top:8px;font:12px var(--body);color:#ffffffb3">natoooon.github.io/dunk · their data stays on their own phone</div>
+</footer>
+<script>
+(()=>{const URL_='https://natoooon.github.io/dunk/',b=document.getElementById('shareBtn'),lab=b.querySelector('span');
+function done(){lab.textContent='Copied! Paste it to your friends';typeof toast==='function'&&toast('Link copied');clearTimeout(b._t);b._t=setTimeout(()=>lab.textContent='Copy link for friends',2500);}
+function fallback(){const t=document.createElement('textarea');t.value=URL_;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();ok?done():prompt('Copy this link:',URL_);}
+b.addEventListener('click',()=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(URL_).then(done,fallback);else fallback();});})();
+</script>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="infoDlg"><div class="body"></div><form method="dialog"><button class="btn">Got it</button></form></dialog>
 
